@@ -124,4 +124,8 @@ cat /home/user/.pass
 
 The password should then be recorded for use in the next level.
 
-# Key
+# Pass
+
+```
+1fe8a524fa4bec01ca4ea2a869af2a02260d4a7d5fe7e7c24d8617e6dca12d3a
+```
