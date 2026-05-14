@@ -2,7 +2,29 @@
 
 This guide describes the process used to identify the hardcoded value required to unlock the `level0` executable. The procedure relies on static analysis techniques using common ELF analysis tools.
 
-# Concepts
+# Exploit
+
+In`level0` challenge is solved through **static reverse engineering** and discovery of a **hardcoded comparison value** embedded directly inside the binary.
+
+The objective is to identify the value expected by the program and supply it as input.
+
+---
+
+## Type of Exploit
+
+### Hardcoded Value Discovery
+
+The vulnerability exploited in this challenge is the presence of a hardcoded authentication value inside the executable.
+
+The binary performs an internal comparison between:
+
+- user-supplied input
+- a constant value embedded in assembly instructions
+
+Because the value is stored directly inside the program code, it can be extracted through static analysis.
+
+---
+
 
 # Step by step
 
