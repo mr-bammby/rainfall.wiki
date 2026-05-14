@@ -1,4 +1,7 @@
-Welcome to the rainfall wiki!
+# Intro
+
+# Levels
 
 [LEVEL 0]
+
 [LEVEL 0]
