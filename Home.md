@@ -2,6 +2,5 @@
 
 # Levels
 
-[LEVEL 0]
+[[LEVEL 0](https://github.com/mr-bammby/rainfall/wiki/LEVEL-0)]
 
-[LEVEL 0]
