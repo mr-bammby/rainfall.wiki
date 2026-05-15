@@ -1,4 +1,4 @@
-# Overview
+# Intro
 This guide describes the process used to exploit a format string vulnerability in the `level4` executable. The vulnerability allows arbitrary memory read and write due to unsafe usage of `printf(buffer)`.
 
 The objective is to overwrite a specific memory location so that it matches a required magic value, ultimately triggering privilege escalation and execution of `system("/bin/sh")`.
