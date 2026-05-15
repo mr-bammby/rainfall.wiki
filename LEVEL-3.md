@@ -1,5 +1,3 @@
-# Level3 – Step-by-Step Exploit Guide
-
 # Intro
 
 This guide describes the process used to exploit a format string vulnerability in the `level3` executable. The vulnerability allows arbitrary memory modification using the `%n` format specifier in `printf`, ultimately leading to execution of `system("/bin/sh")`.
