@@ -1,10 +1,6 @@
-# Level1 – Buffer Overflow Exploit Guide
-
-# Introduction
+# Intro
 
 This guide describes the process used to exploit a buffer overflow vulnerability in the `level1` executable. The procedure relies on dynamic redirection of execution flow by overwriting the instruction pointer stored on the stack.
-
----
 
 # Exploit Overview
 
@@ -30,7 +26,7 @@ By replacing the saved `EIP` with the address of the code block designed to exec
 
 ---
 
-# Step-by-Step Exploitation
+# Step by step
 
 ## Step 0 – Inspect the Binary's Read-Only Data
 
@@ -117,13 +113,33 @@ Example payload execution:
 
 ---
 
-## Payload Breakdown
+### Payload Breakdown
 
 | Component | Purpose |
 |---|---|
 | `"A"*76` | Fills the buffer and overwrites stack data up to EIP |
 | `\x44\x84\x04\x08` | Replaces the saved EIP with the target address |
 | `cat` | Keeps the input stream open for interactive shell access |
+
+---
+
+### Stack Layout Before Overflow
+
+```text
+| Buffer              |
+| Saved EBP           |
+| Saved Return Address|
+```
+
+---
+
+### Stack Layout After Overflow
+
+```text
+| AAAAAAAAAAAAAAAA... |
+| Overwritten EBP     |
+| 0x08048444          |
+```
 
 ---
 
@@ -139,33 +155,7 @@ Example command:
 cat /home/user/.pass
 ```
 
-The password should then be recorded for use in the next challenge.
-
----
-
-# Technical Explanation
-
-## Stack Layout Before Overflow
-
-```text
-| Buffer              |
-| Saved EBP           |
-| Saved Return Address|
-```
-
----
-
-## Stack Layout After Overflow
-
-```text
-| AAAAAAAAAAAAAAAA... |
-| Overwritten EBP     |
-| 0x08048444          |
-```
-
-The overwritten Return Address causes execution to continue at the attacker-controlled address after the vulnerable function returns.
-
----
+The password should then be recorded for use in the next level.
 
 # Why the Exploit Works
 
@@ -175,47 +165,6 @@ The exploit succeeds because the program:
 - stores user input on the stack
 - allows memory corruption beyond buffer boundaries
 - lacks stack protection mechanisms
-
-The binary likely lacks protections such as:
-
-- Stack Canaries
-- ASLR (Address Space Layout Randomization)
-- NX (Non-Executable Stack)
-- PIE (Position Independent Executable)
-
-Without these protections, direct control-flow hijacking becomes possible.
-
----
-
-# Exploit Classification
-
-| Category | Classification |
-|---|---|
-| Exploit Type | Stack Buffer Overflow |
-| Technique | EIP Hijacking |
-| Target | Saved Return Address |
-| Architecture | ELF32 i386 |
-| Memory Corruption | Yes |
-| Shell Spawn | Yes |
-| Privilege Escalation | Indirect |
-
----
-
-# Conclusion
-
-This challenge demonstrates a classic stack-based buffer overflow vulnerability.
-
-By:
-
-- determining the correct buffer offset
-- locating a valid execution target
-- overwriting the saved Return Address
-
-the program's execution flow can be redirected to attacker-controlled code paths capable of spawning a shell.
-
-This type of vulnerability represents one of the most fundamental concepts in binary exploitation and low-level memory corruption attacks.
-
----
 
 # Password
 
