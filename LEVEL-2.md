@@ -32,7 +32,7 @@ A ROP gadget is used to bypass the binary's address validation filter.
 
 ---
 
-# Step-by-Step
+# Step by step
 
 ## Step 0 – Determine the Buffer Offset
 
