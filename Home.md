@@ -365,4 +365,9 @@ Example:
 * [LEVEL 2](https://github.com/mr-bammby/rainfall/wiki/LEVEL-2)
 * [LEVEL 3](https://github.com/mr-bammby/rainfall/wiki/LEVEL-3)
 * [LEVEL 4](https://github.com/mr-bammby/rainfall/wiki/LEVEL-4)
-
+* [LEVEL 5](https://github.com/mr-bammby/rainfall/wiki/LEVEL-5)
+* [LEVEL 6](https://github.com/mr-bammby/rainfall/wiki/LEVEL-6)
+* [LEVEL 7](https://github.com/mr-bammby/rainfall/wiki/LEVEL-7)
+* [LEVEL 8](https://github.com/mr-bammby/rainfall/wiki/LEVEL-8)
+* [LEVEL 9](https://github.com/mr-bammby/rainfall/wiki/LEVEL-9)
+* [BONUS 0](https://github.com/mr-bammby/rainfall/wiki/BONUS-0)
