@@ -278,20 +278,12 @@ Once privilege escalation is achieved, retrieve the next level password:
 cat /home/user/level6/.pass
 ```
 
+# Why this works
+
+This exploit abuses a format string vulnerability caused by passing user input directly into `printf()`. Because the attacker controls the format string, special specifiers like `%hn` can write arbitrary values into memory. The exploit overwrites the GOT entry for `exit()` with the address of a hidden function that executes `system("/bin/sh")`. When the program later calls `exit()`, execution is redirected into the shell-spawning function instead of terminating normally.
+
 # Pass
 
 ```text
 0f99ba5e9c446258a69b290407a6c60859e9c2d25b26575cafc9ae6d75e9456a
 ```
-
-## Summary of Results
-
-`printf` processes the addresses and padding.
-
-The GOT entry for `exit` at `0x08049838` is updated to `0x080484a4`.
-
-When `exit@plt` is reached, control flow jumps to function `o`.
-
-`system("/bin/sh")` executes, granting a shell.
-
-Note: If the screen fills with white space, wait a few seconds for `printf` to finish, then type `whoami` or `cat .pass` to confirm success.
