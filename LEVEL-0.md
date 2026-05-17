@@ -52,13 +52,23 @@ This confirms that input validation is being performed internally.
 
 The address of the `"No !"` string should be identified within the `.rodata` section of the ELF binary.
 
-Example command:
+Used command:
 
 ```bash
-readelf -x .rodata level0 | grep "No !"
+readelf -x .rodata level0 | grep "No \!"
 ```
 
-The address associated with the string should be noted for later use.
+Example output:
+
+```bash
+0x080c5350 4e6f2021 0a004641 54414c3a 206b6572 No !..FATAL: ker
+```
+
+The address associated with the string can be saved for convinience into an environmental variable
+
+```bash
+export STRING_ADDRESS="80c5350"
+```
 
 ---
 
@@ -66,15 +76,26 @@ The address associated with the string should be noted for later use.
 
 The location in the disassembly where the `"No !"` string is referenced should then be determined.
 
-Example command:
+Used command:
 
 ```bash
-objdump -d level0 | grep STRING_ADDRESS
+objdump -d level0 | grep $STRING_ADDRESS
 ```
 
-Replace `STRING_ADDRESS` with the address identified in the previous step.
+Example output:
 
-The assembly instruction referencing the string should be recorded.
+```bash
+8048f5f:	b8 50 53 0c 08       	mov    $0x80c5350,%eax
+```
+
+`STRING_ADDRESS` will resolve in the address identified in the previous step.
+
+The assembly instruction referencing the string can again be persisted with
+
+```bash
+export INSTRUCTION_ADDRESS="8048f5f"
+```
+into an environmental variable.
 
 ---
 
@@ -85,14 +106,72 @@ The disassembly surrounding the previously identified instruction should be exam
 Example command:
 
 ```bash
-objdump -d level0 | grep INSTRUCTION_ADDRESS -A20 -B20
+objdump -d level0 | grep $INSTRUCTION_ADDRESS -A20 -B20
 ```
-
-Replace `INSTRUCTION_ADDRESS` with the instruction address found in Step 2.
 
 The comparison instruction immediately preceding the conditional jump should be analyzed. A hardcoded comparison value is typically present and represents the required input.
 
-The hardcoded value should be noted.
+When not visible with the given `grep` range yet, the `main` can be analyzed as follows:
+
+Used command:
+
+```bash
+objdump -d -M intel level0 | sed -n '/<main>:/,/^$/p'
+```
+
+Example output:
+
+```bash
+08048ec0 <main>:
+ 8048ec0:	55                   	push   ebp
+ 8048ec1:	89 e5                	mov    ebp,esp
+ 8048ec3:	83 e4 f0             	and    esp,0xfffffff0
+ 8048ec6:	83 ec 20             	sub    esp,0x20
+ 8048ec9:	8b 45 0c             	mov    eax,DWORD PTR [ebp+0xc]
+ 8048ecc:	83 c0 04             	add    eax,0x4
+ 8048ecf:	8b 00                	mov    eax,DWORD PTR [eax]
+ 8048ed1:	89 04 24             	mov    DWORD PTR [esp],eax
+ 8048ed4:	e8 37 08 00 00       	call   8049710 <atoi>
+ 8048ed9:	3d a7 01 00 00       	cmp    eax,0x1a7
+ 8048ede:	75 78                	jne    8048f58 <main+0x98>
+ [...]
+ 8048f4a:	c7 04 24 48 53 0c 08 	mov    DWORD PTR [esp],0x80c5348
+ 8048f51:	e8 ea b6 00 00       	call   8054640 <execv>
+ 8048f56:	eb 28                	jmp    8048f80 <main+0xc0>
+[...]
+ 8048f5f:	b8 50 53 0c 08       	mov    eax,0x80c5350
+[...]
+ 8048f7b:	e8 b0 12 00 00       	call   804a230 <_IO_fwrite>
+ 8048f80:	b8 00 00 00 00       	mov    eax,0x0
+ 8048f85:	c9                   	leave  
+ 8048f86:	c3                   	ret    
+[...]
+ 8048f8f:	90                   	nop
+```
+
+We can see that the first argument is parsed into an integer and then compared to the value 423 (`0x1a7` in the cmp instruction).
+
+Save the hardcoded value 
+
+```bash
+export HARDCODED_VALUE="423"
+```
+
+We further see that after the comparison was successful a command is executed. The assumption is, that it might be /bin/sh.
+
+Used command:
+
+```bash
+readelf -x .rodata level0 | grep "bin"
+```
+
+Example output:
+
+```bash
+0x080c5340 03000000 01000200 2f62696e 2f736800 ......../bin/sh.
+```
+
+This shows that the call argument for `execv` is the string `/bin/sh`. Successfully passing the comparison `cmp` should directly open a shell environment.
 
 ---
 
@@ -103,12 +182,12 @@ The executable should then be run using the hardcoded value identified during an
 Example:
 
 ```bash
-./level0 HARDCODED_VALUE
+./level0 $HARDCODED_VALUE
 ```
 
-Replace `HARDCODED_VALUE` with the discovered value.
+Replace `HARDCODED_VALUE` with the discovered value if not saved in an environmental variable already.
 
-If the correct value is supplied, access should be granted.
+If the correct value is supplied, access to a shell should be granted.
 
 ---
 
