@@ -332,7 +332,7 @@ The password for the next level may then be retrieved.
 Example command:
 
 ```bash
-cat /home/user/.pass
+cat /home/user/level3/.pass
 ```
 
 # Why the Exploit Works
