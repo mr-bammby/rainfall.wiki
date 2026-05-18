@@ -84,6 +84,31 @@ This will overwrite the buffer and ebp. Our next goal is now to identify the add
 
 ## Step 1 – Analyze the Security Filter
 
+Look at disassembly to find the protective filter.
+
+```bash
+objdump -d level2
+```
+
+In disassemby of function `<p>` we find:
+
+```bash
+ 80484ed:	e8 ce fe ff ff       	call   80483c0 <gets@plt>
+ 80484f2:	8b 45 04             	mov    0x4(%ebp),%eax
+ 80484f5:	89 45 f4             	mov    %eax,-0xc(%ebp)
+ 80484f8:	8b 45 f4             	mov    -0xc(%ebp),%eax
+ 80484fb:	25 00 00 00 b0       	and    $0xb0000000,%eax
+ 8048500:	3d 00 00 00 b0       	cmp    $0xb0000000,%eax
+ 8048505:	75 20                	jne    8048527 <p+0x53>
+ 8048507:	b8 20 86 04 08       	mov    $0x8048620,%eax
+ 804850c:	8b 55 f4             	mov    -0xc(%ebp),%edx
+ 804850f:	89 54 24 04          	mov    %edx,0x4(%esp)
+ 8048513:	89 04 24             	mov    %eax,(%esp)
+ 8048516:	e8 85 fe ff ff       	call   80483a0 <printf@plt>
+ 804851b:	c7 04 24 01 00 00 00 	movl   $0x1,(%esp)
+ 8048522:	e8 a9 fe ff ff       	call   80483d0 <_exit@plt>
+```
+
 The executable validates the overwritten return address before execution continues.
 
 The protection logic behaves similarly to:
@@ -104,6 +129,7 @@ This prevents direct jumps into memory regions beginning with:
 
 Because `libc` resides in this range, direct execution of `system()` is blocked.
 
+
 ---
 
 ## Step 2 – Locate a Valid `ret` Gadget
@@ -111,6 +137,13 @@ Because `libc` resides in this range, direct execution of `system()` is blocked.
 A `ret` instruction located inside the executable itself must be identified.
 
 Because executable code resides in the `0x08...` memory range, it passes the security filter.
+
+We can find one in the end of `<p>` function using the same disassembly:
+
+```bash
+ 804853d:	c9                   	leave  
+ 804853e:	c3                   	ret 
+```
 
 The selected gadget address is:
 
