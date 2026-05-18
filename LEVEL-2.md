@@ -46,7 +46,7 @@ This offset may be calculated through:
 With `gdb` we need to run
 
 ```bash
-gdb ./level1
+gdb ./level2
 ```
 
 and inside the debugger
@@ -63,7 +63,7 @@ When after executing the command
 info registers
 ```
 
-the value `eip            0xb7e45400	0xb7e45400 <__libc_start_main+32>` is visible, the buffer was not yet overwritten. With the multiple `A`'s with 4 times `B` in the input we want to see something like 
+the value `eip            0x8048542	0x8048542 <main+3>` is visible, the buffer was not yet overwritten. With the multiple `A`'s with 4 times `B` in the input we want to see something like 
 
 ```bash
 ebp            0x41414141	0x41414141
@@ -76,7 +76,7 @@ eip            0x42424242	0x42424242
 For this binary, the offset to the instruction pointer is determined to be:
 
 ```text
-76 bytes
+80 bytes
 ```
 This will overwrite the buffer and ebp. Our next goal is now to identify the address that we want to overwrite eip with.
 
