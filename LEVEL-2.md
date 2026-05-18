@@ -269,9 +269,8 @@ Payload structure:
 | `0 - 79` | `"A" * 80` | Buffer padding. Overwrites buffer and EBP |
 | `80 - 83` | `0x0804853e` | Overwritten EIP (`ret` gadget), To this address execution jump after ovrload |
 | `84 - 87` | `0xb7e6b060` | Address of `system()`, To this address execution jumps after `ret` gadget |
-| `88 - 91` | `"JUNK"` | Fake return address, This is the first argument for `system()` syscall. Value here is not important size needs to be 4 bytes(32 bit os) |
+| `88 - 91` | `"JUNK"` | Fake return address, This is the first argument for `system()` syscall. Value here is not important size needs to be 4 bytes(32 bit OS) |
 | `92 - 95` | `0xb7f8cc58` | Pointer to `"/bin/sh"`, This is the second argument for `system()` syscall |
-
 ---
 
 ## Step 7 – Execute the Exploit Payload
