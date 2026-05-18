@@ -229,7 +229,7 @@ The password for the next level may then be retrieved.
 Example command:
 
 ```bash
-cat /home/user/.pass
+cat /home/user/level2/.pass
 ```
 
 The password should then be recorded for use in the next level.
