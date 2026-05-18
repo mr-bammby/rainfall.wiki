@@ -69,10 +69,10 @@ gdb ./level1
 and inside the debugger
 
 ```bash
-run <<< $(python -c 'print("A"*80 + "BBBB")')
+run <<< $(python -c 'print("A"*76 + "BBBB")')
 ```
 
-where 80 is an arbitraty number. The aim is to see when the buffer overflows. So we can start with a lower number here and slowly raise it until we reached the buffer size. 
+where 76 is an arbitraty number. The aim is to see when the buffer overflows. So we can start with a lower number here and slowly raise it until we reached the buffer size. 
 
 When after executing the command 
 
