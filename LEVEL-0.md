@@ -198,7 +198,7 @@ After successful execution, the password may be retrieved as instructed in the s
 Example:
 
 ```bash
-cat /home/user/.pass
+cat /home/user/level1/.pass
 ```
 
 The password should then be recorded for use in the next level.
