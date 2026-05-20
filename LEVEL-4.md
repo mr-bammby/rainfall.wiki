@@ -165,7 +165,7 @@ Therefore, the correct offset is:
 12
 ```
 
-> **Why the offset is 12: The 12th format specifier (the one following the literal "11 ") printed our input. Because our exploit payload will place two 4-byte target addresses at the very beginning of the format string, those 8 bytes will occupy the space of the 12th and 13th arguments on the stack. This means our data arguments effectively align at stack offsets 12 and 13 for direct parameter access (e.g., using %12$n and %13$n).
+> **Why the offset is 12: The 12th format specifier (the one following the literal "11 ") printed our input. Because our exploit payload will place two 4-byte target addresses at the very beginning of the format string, those 8 bytes will occupy the space of the 12th and 13th arguments on the stack. This means our data arguments effectively align at stack offsets 12 and 13 for direct parameter access (e.g., using %12$hn and %13$hn).
 
 ---
 
