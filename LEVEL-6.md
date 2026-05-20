@@ -164,6 +164,8 @@ The complete attack input maps out our parameters linearly. The padding text han
 
 ### Final payload structure:
 
+In Bash, prefixing a string with a dollar sign `($'...')` enables ANSI-C quoting. Without the dollar sign, standard single quotes treat everything as literal text, passing `\x54` as four separate characters. The `$` tells the shell to translate those hexadecimal escape sequences `(\xHH)` into raw binary bytes before executing the program. This allows you to inject non-printable memory addresses and raw bytes directly into the command-line arguments.
+
 ```bash
 ./level6 $'012345678901234567890123456789012345678901234567890123456789012345678901\x54\x84\x04\x08'
 ```
