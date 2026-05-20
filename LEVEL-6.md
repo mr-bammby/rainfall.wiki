@@ -158,7 +158,7 @@ The padding can consist of any alphanumeric values or placeholder bytes, provide
 The complete attack input maps out our parameters linearly. The padding text handles the displacement, forcing the final four bytes to sit directly over the target memory slot on the heap.
 
 | Component | Purpose | Size |
-|---|---|---|---|
+|---|---|---|
 | '0123456789...' | Fills the 64-byte buffer and any heap manager padding | 72 bytes |
 | \x54\x84\x04\x08 | Overwrites adjacent target function pointer with address of  | 4 bytes |
 
