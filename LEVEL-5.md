@@ -57,6 +57,23 @@ The output confirms that format specifiers are being interpreted, indicating a f
 
 ## Step 1 – Identify the Format String Vulnerability
 
+Look at disassembly to find Format String Vulnerability.
+
+```bash
+objdump -d level5
+```
+
+In disassemby of function `<n>` we find:
+
+```bash
+ 80484dc:	8d 85 f8 fd ff ff    	lea    -0x208(%ebp),%eax
+ 80484e2:	89 04 24             	mov    %eax,(%esp)
+ 80484e5:	e8 b6 fe ff ff       	call   80483a0 <fgets@plt>
+ 80484ea:	8d 85 f8 fd ff ff    	lea    -0x208(%ebp),%eax
+ 80484f0:	89 04 24             	mov    %eax,(%esp)
+ 80484f3:	e8 88 fe ff ff       	call   8048380 <printf@plt>
+```
+
 The program uses user input directly as the format string in `printf`:
 
 ```c
@@ -82,7 +99,24 @@ This allows the attacker to:
 
 ### Hidden Function
 
-There is a hidden function:
+```bash
+objdump -d level5
+```
+
+In disassemby look at function `<o>` we find:
+
+```bash
+080484a4 <o>:
+ 80484a4:	55                   	push   %ebp
+ 80484a5:	89 e5                	mov    %esp,%ebp
+ 80484a7:	83 ec 18             	sub    $0x18,%esp
+ 80484aa:	c7 04 24 f0 85 04 08 	movl   $0x80485f0,(%esp)
+ 80484b1:	e8 fa fe ff ff       	call   80483b0 <system@plt>
+ 80484b6:	c7 04 24 01 00 00 00 	movl   $0x1,(%esp)
+ 80484bd:	e8 ce fe ff ff       	call   8048390 <_exit@plt>
+```
+
+There is a hidden function. Which is newer called in normal program execution:
 
 ```text
 0x080484a4
@@ -96,7 +130,7 @@ system("/bin/sh");
 
 ### Objective
 
-Since returning normally from `n` is not useful, the exploit hijacks control flow by overwriting the `exit` entry in the GOT. This forces execution to jump to function `o` instead of terminating.
+Since returning normally from `<n>` is not useful, the exploit hijacks control flow by overwriting the `exit` entry in the GOT. This forces execution to jump to function `<o>` instead of terminating.
 
 ---
 
