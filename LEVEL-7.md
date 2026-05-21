@@ -134,7 +134,26 @@ Because the allocation is only 8 bytes, any larger input overflows into adjacent
 
 ---
 
-## Step 3 - Determine buffer distance with a cyclic pattern
+## Step 3 – Analyze Heap Layout
+The binary allocates two structures sequentially on the heap.
+
+Structure Layout
+```text
+[ Buffer 1 ][ Struct 2 ]
+```
+The second structure contains:
+
+```text
+[ ID ][ Pointer ]
+```
+
+By overflowing Buffer 1, the pointer inside Struct 2 becomes controllable.
+
+This is the critical primitive used for exploitation.
+
+---
+
+## Step 4 - Determine buffer distance with a cyclic pattern
 When heap metadata or internal alignment makes manual calculation unreliable, the most precise way to find the exact overflow offset is by using a cyclic pattern. This technique identifies exactly which bytes of your input overwrite a specific memory location by inspecting the CPU registers after a crash.
 
 ### 1. Generate a Cyclic Pattern
@@ -187,30 +206,9 @@ With an offset of 20 bytes, you now know that the first 20 bytes of your payload
 
 ---
 
-## Step 3 – Identify Target Function and GOT Entry
+## Step 4 – Identify Target Function and GOT Entry
 
 ### Target Function (`m`)
-
-With command:
-```bash
-objdump -d level7
-```
-We can find function `<m>` in disassembly:
-```gdb
-
-```
-
-The hidden function is located at:
-
-```text
-0x080484f4
-```
-
-This function acts as the "win" function.
-
----
-
-### GOT Entry (`puts@got.plt`)
 
 With command:
 ```bash
@@ -234,8 +232,19 @@ We can find function `<m>` in disassembly:
  8048520:	c3                   	ret    
 ```
 
-The GOT entry to overwrite is:
+The hidden function is located at:
 
+```text
+0x080484f4
+```
+
+This function acts as the "win" function.
+
+---
+
+### GOT Entry (`puts@got.plt`)
+
+With command:
 ```bash
 objdump -R level7
 ```
@@ -253,8 +262,9 @@ OFFSET   TYPE              VALUE
 0804992c R_386_JUMP_SLOT   __gmon_start__
 08049930 R_386_JUMP_SLOT   __libc_start_main
 08049934 R_386_JUMP_SLOT   fopen
-
 ```
+
+The GOT entry to overwrite is:
 
 ```text
 0x08049928
@@ -264,7 +274,7 @@ This is the runtime-resolved address for `puts()`.
 
 ---
 
-## Step 4 – Build Arbitrary Write Primitive
+## Step 5 – Build Arbitrary Write Primitive
 
 The exploit works in two stages:
 
@@ -313,7 +323,7 @@ This is the address of function `<m>`.
 
 ---
 
-## Step 5 – Final Payload
+## Step 6 – Final Payload
 
 ### `argv[1]`
 
