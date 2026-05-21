@@ -285,11 +285,9 @@ The password should then be recorded for use in the next level.
 
 # String Comparison Assembly
 
-## `repz cmpsb`
-
 The binary uses `repz cmpsb` for command parsing and string comparison.
 
-### Register Usage
+## Register Usage
 
 | Register | Purpose |
 |---|---|
@@ -297,7 +295,7 @@ The binary uses `repz cmpsb` for command parsing and string comparison.
 | `EDI` | Hardcoded command string |
 | `ECX` | Number of bytes to compare |
 
-### Behavior
+## Behavior
 
 ```asm
 repz cmpsb
