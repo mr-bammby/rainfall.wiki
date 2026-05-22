@@ -178,7 +178,7 @@ After successful execution, the password may be retrieved as instructed in the s
 Example:
 
 ```bash
-cat /home/user/level9/.pass
+cat /home/user/bonus0/.pass
 ```
 
 The password should then be recorded for use in the next level.
@@ -207,7 +207,7 @@ Shellcode       | \x31\xc0\x50\x68\x2f\x2f\x73\x68\x68\x2f\x62\x69\x6e\x89\xe3\x
 
 # Why This Works
 
-The hijack: The program calls the virtual function on Object B. It looks at Object B's overwritten vptr and goes to [TARGET_HEAP_ADDRESS].
+The hijack: The program calls the virtual function on Object B. It looks at Object B's overwritten vptr and goes to `0x0804a00c`.
 
 The fake vtable: At `0x0804a00c`, the program expects to find a function pointer. It reads the first 4 bytes and treats that as the address to jump to.
 
