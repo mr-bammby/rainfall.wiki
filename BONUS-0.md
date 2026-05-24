@@ -219,7 +219,7 @@ We construct the final payload using our offset and our environment address.
 When main returns, execution jumps to <ENV_PAYLOAD_ADDRESS>, slides down the `NOP` sled, executes the shellcode, and spawns an interactive `/bin/sh` shell.
 
 
-SUMMARY CHEAT SHEET
+# Summary cheat sheet
 
 |Command / Component     | Action          | Purpose |
 |---|---|---|
@@ -230,6 +230,12 @@ SUMMARY CHEAT SHEET
 |cat                     | Keeps open      | Prevents spawned shell from immediately closing|
 
 
-WHY THIS WORKS
+# Why this works
 
 The exploit works because of a cascading failure in string handling. The programmer allocated exactly 20 bytes for buf1 and used `strncpy(buf1, input, 20)`. They assumed it would act like a standard C string. Because the compiler placed buf1 and buf2 adjacent to each other on the stack without padding, filling buf1 seamlessly merged it with buf2. When `strcpy` was later called, it copied both buffers as if they were one massive string, causing a catastrophic buffer overflow in main's stack frame and giving the attacker total control over the return address.
+
+ # Pass
+
+```text
+cd1f77a585965341c37a1774a1d1686326e1fc53aaa5459c840409d4d06523c9
+``` 
