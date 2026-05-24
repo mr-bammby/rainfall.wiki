@@ -226,7 +226,6 @@ After successful exploitation, a shell is spawned with elevated execution contex
 
 The password for the next level may then be retrieved.
 
-Example command:
 
 ```bash
 cat /home/user/level2/.pass
