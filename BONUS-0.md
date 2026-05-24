@@ -8,7 +8,7 @@ The objective is to manipulate input sizes so the program fails to null-terminat
 
 # Exploit
 
-The bonus0 binary contains a stack overflow logic flaw involving data passed between three functions: <main>, <pp>, and <p>. 
+The bonus0 binary contains a stack overflow logic flaw involving data passed between three functions: `<main>`, `<pp>`, and `<p>`. 
 
 The exploit abuses how `strncpy` behaves when a source string is exactly the length of the destination buffer. Because the program does not manually terminate the string before calling `strcpy` and `strcat`, it becomes possible to:
 * perfectly align two adjacent stack buffers
