@@ -23,7 +23,7 @@ The exploit abuses how `strncpy` behaves when a source string is exactly the len
 Stack-Based Buffer Overflow via Unterminated Strings
 The vulnerability is caused by improper string termination assumptions before concatenation.
 
-When `strncpy` copies exactly n bytes into a buffer of size n, it does not append a null byte (\0). If a later function like `strcat` operates on that buffer, it reads sequentially through memory until it accidentally encounters a \0, treating adjacent memory as part of the string.
+When `strncpy` copies exactly n bytes into a buffer of size n, it does not append a null byte `(\0)`. If a later function like `strcat` operates on that buffer, it reads sequentially through memory until it accidentally encounters a `\0`, treating adjacent memory as part of the string.
 
 This allows the attacker to merge adjacent buffers and overflow the target destination string, overwriting stack control data.
 
