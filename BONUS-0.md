@@ -179,8 +179,54 @@ After the program crashes, we inspect the registers to see where `EIP` was overw
 
 ```bash
 (gdb) info registers
+eax            0x0	0
+ecx            0xffffffff	-1
+edx            0xb7fd28b8	-1208145736
+ebx            0xb7fd0ff4	-1208152076
+esp            0xbffff620	0xbffff620
+ebp            0x42424242	0x42424242
+esi            0x0	0
+edi            0x0	0
+eip            0x42424242	0x42424242
+eflags         0x210286	[ PF SF IF RF ID ]
+cs             0x73	115
+ss             0x7b	123
+ds             0x7b	123
+es             0x7b	123
+fs             0x0	0
+gs             0x33	51
+
 (gdb) x/32wx $esp
+0xbffff620:	0x42424242	0xf4424242	0x00b7fd0f	0xb7fdc858
+0xbffff630:	0x00000000	0xbffff61c	0xbffff6c0	0x00000000
+0xbffff640:	0x0804824c	0xb7fd0ff4	0x00000000	0x00000000
+0xbffff650:	0x00000000	0xed462fce	0xda034bde	0x00000000
+0xbffff660:	0x00000000	0x00000000	0x00000002	0x08048400
+0xbffff670:	0x00000000	0xb7ff26b0	0xb7e453e9	0xb7ffeff4
+0xbffff680:	0x00000002	0x08048400	0x00000000	0x08048421
+0xbffff690:	0x080485a4	0x00000002	0xbffff6b4	0x080485d0
+
 ```
+
+### Calculating the Exact Offset:
+By examining the memory state at the moment of the crash, we can trace exactly where the payload landed. The stack dump reveals `0xf4424242` starting at `0xbffff624`. Because x86 architecture is little-endian, this means the final `'B' (0x42)` of the second input was written at `0xbffff626`. Since exactly `20 'B's` were sent, counting backward 20 bytes places the beginning of the appended string at `0xbffff613`. The saved EIP is located at `0xbffff61c` (4 bytes below the crash ESP of `0xbffff620`). Measuring the distance from the input's starting point `(0xbffff613)` to the EIP `(0xbffff61c)` yields exactly 9 bytes.
+
+#### Equation:
+
+#### Memory map:
+|Address      | Memory Content          | Register / Role |
+|---|---|---|
+|High Addr    | ...                     |   |
+|0xbffff628   | 0x00b7fd0f              | Main's local stack data|
+|0xbffff624   | 0xf4424242              | Overflowed data (Input 2 end)
+|0xbffff620   | 0x42424242              | <-- ESP (Current Stack Pointer)
+|---|---|---|
+|0xbffff61c   | [ 0x42424242 ]          | <-- Saved EIP (Return Address)|
+|0xbffff618   | [ 0x42424242 ]          | <-- Saved EBP (Frame Pointer)|
+|0xbffff614   | 0x42424242              | Input 2 padding area|
+|0xbffff613   | 0x424242...             | Start of strcat append point|
+|Low Addr     | ...                     |   |
+|---|---|---|
 
 ### Result:
 By examining the crash state, we determine exactly how many padding bytes are required in the second input to align our target memory address directly over the saved `EIP`.
