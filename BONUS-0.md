@@ -271,10 +271,13 @@ gdb ./bonus0
 3. Execute `print (char *)getenv("PAYLOAD")`. This instructs GDB to call the runtime environment lookup function and cast the resulting pointer to a character string.
 
 ### Result:
+Exanple (changes between executions):
 ```bash
 (gdb) print (char *)getenv("PAYLOAD")
 $1 = 0xbffe78e1 "\220\220\220\220\220..."
 ```
+will use 0xbffe78e1 in latter steps to show build steps
+
 GDB will print the precise memory address `0xbffe78e1` followed by the contents of your variable. Because our payload contains a massive NOP sled, you can use this address directly, or add a slight offset to it (e.g., adding 1000 bytes to the address) to ensure execution lands safely in the middle of the 0x90 sequence. This address will replace the macro in the final execution string.
 
 ## Step 8 - Construct the Final Payload
@@ -292,6 +295,7 @@ With the offset and environment address determined, we can assemble the final at
 ### Command Setup:
 ```bash
 (python -c 'print "A"*20; print "B"*9 + "\xe1\x78\xfe\xbf"'; cat) | ./bonus0
+```
 
 ## Step 9 - Execute the Exploit
 
@@ -306,6 +310,18 @@ We pipe the constructed payload into the target binary to alter the control flow
 
 ### Result:
 When main hits its return instruction, the CPU pops the corrupted address from the stack. Execution jumps directly to `0xbffe78e1`, slides down the NOP sled, runs the injected shellcode instructions, and spawns an interactive `/bin/sh` session.
+
+## Step 10 – Retrieve the Password
+
+After successful execution, the password may be retrieved as instructed in the subject.
+
+```bash
+cat /home/user/bonus1/.pass
+```
+
+The password should then be recorded for use in the next level.
+
+---
 
 # Summary cheat sheet
 
@@ -322,7 +338,7 @@ When main hits its return instruction, the CPU pops the corrupted address from t
 
 The exploit works because of a cascading failure in string handling. The programmer allocated exactly 20 bytes for buf1 and used `strncpy(buf1, input, 20)`. They assumed it would act like a standard C string. Because the compiler placed buf1 and buf2 adjacent to each other on the stack without padding, filling buf1 seamlessly merged it with buf2. When `strcpy` was later called, it copied both buffers as if they were one massive string, causing a catastrophic buffer overflow in main's stack frame and giving the attacker total control over the return address.
 
- # Pass
+# Pass
 
 ```text
 cd1f77a585965341c37a1774a1d1686326e1fc53aaa5459c840409d4d06523c9
