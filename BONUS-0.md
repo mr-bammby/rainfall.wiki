@@ -69,7 +69,8 @@ We analyze the `<p>` function, which handles reading the user input.
 ```
 
 ```C
-void p(char *dest, char *prompt) {
+void p(char *dest, char *prompt)
+{
     char local_buf[4096];
     puts(prompt);
     read(0, local_buf, 4096);
@@ -101,7 +102,8 @@ We analyze the stack frame of `<pp>` to see where these buffers live in memory r
 ```
 
 ```C
-void pp(char *final_dest) {
+void pp(char *final_dest)
+{
     char buf1[20]; // Located at ebp-0x30
     char buf2[20]; // Located at ebp-0x1c
     
