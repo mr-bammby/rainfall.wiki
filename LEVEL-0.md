@@ -162,7 +162,7 @@ We further see that after the comparison was successful a command is executed. T
 Used command:
 
 ```bash
-readelf -x .rodata level0 | grep "bin"
+readelf -x .rodata level0 | grep "/bin"
 ```
 
 Example output:
