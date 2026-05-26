@@ -119,7 +119,7 @@ gives us all functions. On closer look the `run` function seems to store all nec
 ```
 We can see that the under Step 0 identyfied `/bin/sh` string is passed to a system call, which will then spawn a shell. So we need to redirect our eip to this function.
 
-The target address for this executable is:
+The target address for this funtion is:
 
 ```text
 0x08048444
