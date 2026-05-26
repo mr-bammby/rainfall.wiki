@@ -117,7 +117,7 @@ gives us all functions. On closer look the `run` function seems to store all nec
  804847e:	c9                   	leave  
  804847f:	c3                   	ret 
 ```
-We can see that the under Step 1 identyfied `/bin/sh` string is passed to a system call, which will then spawn a shell. So we need to redirect our eip to this function.
+We can see that the under Step 0 identyfied `/bin/sh` string is passed to a system call, which will then spawn a shell. So we need to redirect our eip to this function.
 
 The target address for this executable is:
 
