@@ -194,7 +194,7 @@ Example payload execution:
 main()
   -> gets()
   -> return from gets
-  -> leave
+  -> leave (pops ESP and EBP as a shortcut before returning from a function)
   -> ret
   -> program exits
 ```
@@ -205,7 +205,7 @@ main()
 main()
   -> gets()
   -> return from gets
-  -> leave
+  -> leave (pops ESP and EBP as a shortcut before returning from a function)
   -> ret
   -> jumps to 0x08048444 (run)
 
