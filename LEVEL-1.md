@@ -60,6 +60,12 @@ This offset may be calculated through:
 - disassembly analysis
 - debugger inspection
 
+// TODO Describe the sizes in seperated step and based on
+// 8048486:	83 ec 50             	sub    $0x50,%esp
+// 8048489:	8d 44 24 10          	lea    0x10(%esp),%eax
+// from the main.
+
+
 With `gdb` we need to run
 
 ```bash
