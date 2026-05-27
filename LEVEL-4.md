@@ -80,7 +80,7 @@ In disassemby of functions `<n>` and  `<p>` we find:
  804844d:	89 04 24             	mov    %eax,(%esp)
  8048450:	e8 eb fe ff ff       	call   8048340 <printf@plt>
  8048455:	c9                   	leave  
- 8048456:	c3 
+ 8048456:	c3                      ret
 ```
 
 The program uses user input directly as the format string in `printf`:
