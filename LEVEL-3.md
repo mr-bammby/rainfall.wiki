@@ -96,10 +96,8 @@ Output
  8048519:	c3                   	ret 
 ```
 
-The programm takes the user input using `fgets`, then passes it directly into `printf` argument. So instead of using it as `printf("%s", buf);` it uses `printf(buf);` which gives a the possibility of reading and writing to stack and memory.
+The programm takes the user input using `fgets()`, then passes it directly into `printf()` argument. So instead of using it as `printf("%s", buf);` it uses `printf(buf);` which gives us the possibility of reading and writing to stack and memory.
 
-
-The program reads user input using `fgets`, then passes it directly into `printf`.
 
 Disassembly shows (shortend/summarized):
 
@@ -107,6 +105,7 @@ Disassembly shows (shortend/summarized):
 call fgets
 call printf        ; vulnerable usage
 cmp  $0x40, 0x0804988c
+jne leave
 call system("/bin/sh")
 ```
 
