@@ -371,3 +371,195 @@ Example:
 * [LEVEL 8](https://github.com/mr-bammby/rainfall/wiki/LEVEL-8)
 * [LEVEL 9](https://github.com/mr-bammby/rainfall/wiki/LEVEL-9)
 * [BONUS 0](https://github.com/mr-bammby/rainfall/wiki/BONUS-0)
+
+# Binary-Specific Protection Mechanisms
+
+## Overview
+
+```bash
+RELRO           No RELRO
+STACK CANARY    No canary found
+NX              NX enabled
+PIE             No PIE
+```
+
+## RELRO (Relocation Read-Only)
+
+RELRO protects the Global Offset Table (GOT).
+
+Without RELRO, an attacker can often:
+* * Overwrite GOT entries
+* * Redirect function calls
+
+### Example
+
+A function such as:
+
+```C
+printf()
+```
+
+could be redirected to:
+
+```C
+system()
+```
+
+This technique is commonly used in format string vulnerabilities, where arbitrary memory writes are possible.
+
+## No Stack Canary
+
+No stack canary is placed between the buffer and the return address.
+
+This means a classical buffer overflow can directly overwrite the return address without detection.
+
+### Example
+
+```C
+char buf[64];
+gets(buf);
+```
+
+If more than 64 bytes are written, the stack layout becomes:
+
+```
+Buffer
+Saved EBP
+Return Address
+```
+
+Without a stack canary, no integrity check is performed before returning from the function.
+## NX (Non-Executable Stack)
+
+NX is enabled, meaning the stack memory region is not executable.
+
+As a result, classic shellcode execution on the stack is not possible:
+
+```
+NOP NOP NOP SHELLCODE
+```
+
+followed by:
+
+```
+RET -> stack
+```
+
+will typically result in:
+
+```
+Segmentation fault
+```
+because execution of stack memory is blocked.
+
+## No PIE (Position Independent Executable)
+
+The binary is loaded at a fixed base address every time it is executed.
+
+For example:
+
+```
+objdump -d level0
+```
+
+may show:
+
+```
+08048480 <main>
+```
+
+This address remains constant across executions.
+
+With PIE enabled, `main()` would be located at a different address on each run.
+
+## Implications for Exploitation
+
+This combination of mitigations is very typical for educational CTF environments:
+
+| Protection | Status
+-- | --
+ASLR | ❌
+Canary | ❌
+PIE | ❌
+NX | ✅
+
+## Common Attack Vectors
+### Classical Buffer Overflow
+
+Possible:
+
+* * Overwriting the return address
+
+Not possible:
+
+* * Executing shellcode on the stack (due to NX)
+
+Instead, attackers typically use:
+
+* * ret2libc
+* * ROP (Return-Oriented Programming)
+
+### ret2libc
+
+With ASLR disabled and PIE disabled, addresses remain stable.
+
+This often allows direct calls such as:
+
+```C
+system("/bin/sh")
+```
+
+by overwriting the return address.
+
+### Typical Stack Layout
+
+```
+padding
+system()
+exit()
+"/bin/sh"
+```
+
+### Format String Exploitation
+
+If the binary contains unsafe usage such as:
+
+```C
+printf(user_input);
+```
+
+then the following attacks become possible:
+
+* * Memory disclosure (%x, %s)
+* * Arbitrary memory writes (%n)
+* * GOT overwriting
+
+This is significantly easier when combined with:
+
+* * No RELRO
+* * No PIE
+* * No ASLR
+
+To check the relevant flags for a binary you can use:
+
+```bash
+checksec --file ./level1
+```
+
+Output:
+
+```RELRO           STACK CANARY      NX            PIE             RPATH      RUNPATH      FILE
+Partial RELRO   Canary found      NX enabled    No PIE          No RPATH   No RUNPATH   ./level1
+```
+
+To get the same behaviour for a binary you have to use the following flags while compiling:
+
+```bash
+gcc -m32 level1.c \
+    -fno-stack-protector \
+    -D_FORTIFY_SOURCE=0 \
+    -Wl,-z,relro \
+    -o level1
+```
+
+`no-pie` is the default for older OS. Using it as a compiling flag here would just lead to an error. It can be 
