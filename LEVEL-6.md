@@ -57,6 +57,8 @@ objdump -d level6
 In the disassembly of main we find:
 
 ```bash
+<main>:
+...
 8048485:	c7 04 24 40 00 00 00 	movl   $0x40,(%esp)
 804848c:	e8 bf fe ff ff       	call   8048350 [malloc@plt](mailto:malloc@plt)
 ...
@@ -79,7 +81,7 @@ objdump -d level6
 In the disassembly of function we find:
 
 ```bash
-08048454 :
+08048454 <n>:
 8048454:	55                   	push   %ebp
 8048455:	89 e5                	mov    %esp,%ebp
 ...
@@ -109,6 +111,8 @@ To find the exact distance between the start of your buffer and the function poi
 Looking at the disassembly of main, we see where both blocks are allocated and where their addresses are saved onto the stack:
 
 ```bash
+<main>:
+...
 804848c:	e8 bf fe ff ff       	call   8048350 [malloc@plt](mailto:malloc@plt)
 8048491:	89 44 24 1c          	mov    %eax,0x1c(%esp)   ; Stores first malloc pointer (d)
 ...
