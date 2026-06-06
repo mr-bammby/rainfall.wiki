@@ -169,7 +169,12 @@ gdb -q ./level7
 ```
 
 ### 3. Analyze the Register State
-When the program crashes, it will attempt to use your corrupted pointer. Run 'info registers' to see which block of your pattern was loaded into the pointer register.
+When the program crashes, it will attempt to use your corrupted pointer. Run 
+
+```gdb
+info registers
+```
+to see which block of your pattern was loaded into the pointer register.
 
 ```
 * Example Output: edx 0x35353535
