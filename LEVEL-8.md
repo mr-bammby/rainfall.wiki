@@ -56,6 +56,26 @@ This indicates that both global pointers are initially unset.
 
 ## Step 1 – Disassemble and Identify the Vulnerability
 
+Let's start with the read-only data segment:
+
+```bash
+objdump -s -j .rodata ./level8
+```
+
+that gives us:
+
+```bash
+./level8:     file format elf32-i386
+
+Contents of section .rodata:
+ 8048808 03000000 01000200 25702c20 2570200a  ........%p, %p .
+ 8048818 00617574 68200072 65736574 00736572  .auth .reset.ser
+ 8048828 76696365 006c6f67 696e002f 62696e2f  vice.login./bin/
+ 8048838 73680050 61737377 6f72643a 0a00      sh.Password:.. 
+```
+
+We can see already the possibility to spawn a `shell`, but also the strings `auth`, `reset`, `service` and `login` are worth a closer look.
+
 Before exploiting, we need to find the flaw in the binary's logic. We can do this by examining the disassembly.
 
 Command:
