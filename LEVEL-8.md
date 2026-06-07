@@ -74,7 +74,7 @@ Contents of section .rodata:
  8048838 73680050 61737377 6f72643a 0a00      sh.Password:.. 
 ```
 
-We can see already the possibility to spawn a `shell`, but also the strings `auth`, `reset`, `service` and `login` are worth a closer look.
+We can see already the possibility to spawn a `shell`, but also the strings `auth ` (with an additional space character in the end), `reset`, `service` and `login` are worth a closer look. 
 
 Before exploiting, we need to find the flaw in the binary's logic. We can do this by examining the disassembly.
 
@@ -84,11 +84,21 @@ Command:
 objdump -d level8
 ```
 
+The code can be mapped into the following sections:
+
+| Assembly | Section
+-- | --
+0x80485bb–0x804863d | auth
+0x8048642–0x8048673 | reset
+0x8048678–0x80486b0 | service
+0x80486b5–0x8048727 | login
+0x8048575–0x80485ae |loop + printf + fgets
+
 ### Action
 
-By analyzing the `main` function, we observe a discrepancy between how much memory is allocated for `auth` versus how much is checked later. 
+By analyzing the `main` function, we observe a discrepancy between how much memory is allocated for `auth ` versus how much is checked later. 
 
-First, we find the allocation for `auth`:
+First, we find the allocation for `auth `:
 ```asm
  80485e4: c7 04 24 04 00 00 00  movl   $0x4,(%esp)         ; Prepare argument: 4 bytes
  80485eb: e8 80 fe ff ff        call   8048470 <malloc@plt>; Call malloc(4)
@@ -128,7 +138,7 @@ To reach `call 8048480 <system@plt>`, we must prevent the `je` (jump if equal) i
 
 ---
 
-## Step 3 – Allocate `auth`
+## Step 3 – Allocate `auth `
 
 Command:
 
@@ -196,7 +206,7 @@ When the input matches `"servic"`, the program duplicates the string.
 
 **Pseudo C:**
 ```c
-if (strncmp(input, "service", 7) == 0) { 
+if (strncmp(input, "service", 6) == 0) { 
     service = strdup(input + 7);
 }
 ```
@@ -222,6 +232,7 @@ Command:
 ```bash
 service
 ```
+*(Note: Just make sure you type in `servic` to match the comparison and any other character afterwards (`servicX`), as otherwise the copied character after `servic` will be a `\0`. So `strdup()` will allocate enough memeory but it doesn't copy enough non-zero characters to pass the shell spawn check later in `login`)*
 
 ### Action
 
