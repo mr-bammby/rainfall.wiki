@@ -1,6 +1,6 @@
 # Intro
 
-This guide describes the process used to exploit a stack-based buffer overflow in the bonus0 executable. The vulnerability is caused by a dangerous combination of fixed-size stack allocations, an unterminated0 `strncpy`, and a subsequent `strcat`.
+This guide describes the process used to exploit a stack-based buffer overflow in the bonus0 executable. The vulnerability is caused by a dangerous combination of fixed-size stack allocations, an unterminated `strncpy`, and a subsequent `strcat`.
 
 The objective is to manipulate input sizes so the program fails to null-terminate a string, causing a concatenation function to write out-of-bounds, overwrite the saved return address `(EIP)`, and trigger execution of a shellcode payload stored in the environment.
 
