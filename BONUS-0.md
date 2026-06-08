@@ -55,7 +55,13 @@ Before exploiting, we need to understand how the program reads our input.
 objdump -d bonus0
 ```
 
-We analyze the `<p>` function, which handles reading the user input.
+We analyze the `<p>` function with
+
+```bash
+objdump -d bonus0 | sed -n '/<p>:/,/^$/p'
+```
+
+which handles reading the user input.
 
 ```bash
 80484e1:    e8 9a fe ff ff             call   8048380 <read@plt>
@@ -91,7 +97,12 @@ The vulnerability is exposed: `strncpy` copies up to 20 bytes (0x14). If we prov
 
 Next, we look at the `<pp>` function, which calls `<p>` twice to fill two local buffers.
 
-We analyze the stack frame of `<pp>` to see where these buffers live in memory relative to each other.
+We analyze the stack frame of `<pp>` with
+```bash
+objdump -d bonus0 | sed -n '/<pp>:/,/^$/p'
+```
+
+to see where these buffers live in memory relative to each other.
 
 ```bash
 804852e:    8d 45 d0                   lea    -0x30(%ebp),%eax    ; Buffer 1
@@ -142,7 +153,13 @@ When `strcat(final_dest, buf2)` is called immediately after, it appends the 20 '
 
 ## Step 4 - Identify the Goal and Execution Path
 
-We look at `<main> to see where final_dest actually lives.
+We look at `<main>` with
+
+```bash
+objdump -d bonus0 | sed -n '/<main>:/,/^$/p'
+```
+
+to see where final_dest actually lives.
 
 ```bash
 80485a4:    push   %ebp
